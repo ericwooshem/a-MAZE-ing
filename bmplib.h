@@ -1,3 +1,5 @@
+//Sourced from Exercise 1 - Images (BMPLib)
+
 #ifndef BMPLIB_H
 #define BMPLIB_H
 

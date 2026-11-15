@@ -1,3 +1,5 @@
+//Sourced from Exercise 1 - Images (BMPLib)
+
 #include <stdio.h>
 #include <iostream>
 #include <cstdlib>
