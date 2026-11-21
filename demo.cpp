@@ -1,6 +1,6 @@
 #include <iostream>
 #include <cmath>
-#include "bmplib.h"
+#include "bmplibwindows.h"
 
 using namespace std;
 
