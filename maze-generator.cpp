@@ -4,7 +4,7 @@
 #include "maze.h"
 
 using namespace std;
-
-int main() {
-  Maze m(6, 7);
-}
+//
+//int main() {
+//  Maze m(6, 7);
+//}
