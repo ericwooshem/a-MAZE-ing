@@ -34,12 +34,33 @@ void Maze::regenerate_maze(unsigned int seed) {
     int start = (rand() % (nc-2)) + 1;
     maze[0][start] = false;
     make_path(Location{1, start});
-    maze[nr-1][nc-start-1] = false;
+
+    int f = nc-start-1;
+    for (int x = 0; x < nc; x ++) {
+      if (valid_neighbors(Location{nr-1,f-x})) {
+        maze[nr-1][f-x] = false;
+        break;
+      } else if (valid_neighbors(Location{nr-1,f+x})) {
+        maze[nr-1][f+x] = false;
+        break;
+      }
+    }
   } else {
     int start = (rand() % (nr-2)) + 1;
     maze[start][0] = false;
     make_path(Location{start, 1});
     maze[nr-start-1][nc-1] = false;
+
+    int f = nr-start-1;
+    for (int x = 0; x < nr; x ++) {
+      if (valid_neighbors(Location{f-x,nc-1})) {
+        maze[f-x][nc-1] = false;
+        break;
+      } else if (valid_neighbors(Location{f-x,nc-1})) {
+        maze[f-x][nc-1] = false;
+        break;
+      }
+    }
   }
   for (int y = 0; y < nr; y ++) {
     for (int x = 0; x < nc; x ++) {
