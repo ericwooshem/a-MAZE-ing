@@ -6,5 +6,16 @@
 using namespace std;
 
 int main() {
-  Maze m(6, 7);
+  // unsigned char output[SIZE][SIZE];
+  // srand(time(0));
+  // for (int row = 0; row < SIZE; row ++) {
+  //   for (int col = 0; col < SIZE; col ++) {
+  //     output[row][col] = rand() % 256;
+  //   }
+  // }
+  // // save to file
+  // writeGSBMP("output.bmp", output);
+
+  Maze m(17,41);
+  m.regenerate_maze(time(0));
 }

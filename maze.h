@@ -7,7 +7,7 @@ class Maze {
   public:
     Maze(int numRows, int numCols);
     ~Maze();
-    void regenerate_maze(long long seed);
+    void regenerate_maze(unsigned int seed);
     bool is_blocked(Location loc) const;
     int get_rows() const;
     int get_cols() const;
@@ -20,8 +20,10 @@ class Maze {
     int nc;
     Location start;
     Location finish;
-    void makePath(Location loc); 
-    bool is_valid(Location loc);
+    void make_path(Location loc); 
+    bool is_on_edge(Location loc) const;
+    bool is_valid(Location loc) const;
+    bool valid_neighbors(Location loc) const;
 };
 
 
