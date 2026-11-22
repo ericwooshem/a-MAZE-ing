@@ -19,3 +19,4 @@ int main() {
   Maze m(17,41);
   m.regenerate_maze(time(0));
 }
+
