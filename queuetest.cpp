@@ -5,18 +5,16 @@ using namespace std;
 
 
 
-int main() {
-	PriorityQueue queue;
+// int main() {
+// 	PriorityQueue queue;
 
-	queue.add({ {0,0}, nullptr, 1});
-	queue.add({ {0,0}, nullptr, 2 });
+// 	queue.add({ {0,0}, nullptr, 1});
+// 	queue.add({ {0,0}, nullptr, 2 });
 
-	queue.add({ {0,0}, nullptr, 3 });
-	queue.add({ {0,0}, nullptr, 4 });
-	queue.add({ {0,0}, nullptr, 5 });
-	queue.remove_next();
-
-
+// 	queue.add({ {0,0}, nullptr, 3 });
+// 	queue.add({ {0,0}, nullptr, 4 });
+// 	queue.add({ {0,0}, nullptr, 5 });
+// 	queue.remove_next();
 
 
 
@@ -25,7 +23,9 @@ int main() {
 
 
 
-	queue.print();
 
-	return 0;
-}
+
+// 	queue.print();
+
+// 	return 0;
+// }

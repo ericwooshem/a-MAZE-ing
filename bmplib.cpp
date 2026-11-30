@@ -1,4 +1,6 @@
 //Sourced from Exercise 1 - Images (BMPLib). Modified with the help of ChatGPT 6.1-Sol to accomodate Windows devices.
+
+//Modified by Jonathan Zhong to write images of different sizes
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
@@ -46,11 +48,9 @@ typedef struct {
 
 void write_hdr(uint8* hdr, int* hdr_idx, uint32 data, uint32 size);
 
+const int SIZE = 256;
 
-uint8 tempImage[SIZE][SIZE][RGB];
-uint8 tempGSImage[SIZE][SIZE];
-
-int readRGBBMP(const char* filename, unsigned char inputImage[][SIZE][RGB])
+int readRGBBMP(const char filename[], unsigned char*** inputImage, int nr, int nc)
 {
     uint8 type[2];
     int headersize = 0;
@@ -79,27 +79,25 @@ int readRGBBMP(const char* filename, unsigned char inputImage[][SIZE][RGB])
 #ifdef BMP_BIG_ENDIAN
     headersize = BYTE_SWAP(headersize);
 #endif
-    //cout << "Header size is " << headersize << endl;
+    unsigned char* tempImage = new unsigned char[nr * nc * RGB];
 
     fseek(file, headersize, SEEK_SET);
-    fread(tempImage, sizeof(uint8), SIZE * SIZE * RGB, file);
-    // cout << (int)tempImage[0][0][0] << "," << (int)tempImage[0][0][1] << "," << (int)tempImage[0][0][2] << endl;
+    fread(tempImage, sizeof(uint8), nr * nc * RGB, file);
     fclose(file);
 
-    for (i = 0; i < SIZE; i++) {
-        for (j = 0; j < SIZE; j++) {
+    for (i = 0; i < nr; i++) {
+        for (j = 0; j < nc; j++) {
             for (k = 0; k < RGB; k++) {
-                inputImage[SIZE - 1 - i][j][RGB - 1 - k] = tempImage[i][j][k];
-                //cerr << tempImage[i][j][k] << ",";
+                inputImage[SIZE - 1 - i][j][RGB - 1 - k] = tempImage[i * nc * RGB + j * RGB + k];
             }
         }
-        //cerr << endl;
     }
+    delete [] tempImage;
     return 0;
 }
 
 
-int writeRGBBMP(const char* filename, unsigned char outputImage[][SIZE][RGB])
+int writeRGBBMP(const char filename[], unsigned char*** outputImage, int nr, int nc)
 {
     uint8 hdr[54];
     int hdr_idx = 0;
@@ -119,12 +117,12 @@ int writeRGBBMP(const char* filename, unsigned char outputImage[][SIZE][RGB])
     bfh.bfOffBits = 0x36;
 
     bfh.biSize = 0x28;
-    bfh.biWidth = SIZE;
-    bfh.biHeight = SIZE;
+    bfh.biWidth = nc;
+    bfh.biHeight = nr;
     bfh.biPlanes = 1;
     bfh.biBitCount = 24;
     bfh.biCompression = 0;
-    bfh.biSizeImage = sizeof(RGBTRIPLE) * SIZE * SIZE;
+    bfh.biSizeImage = sizeof(RGBTRIPLE) * nc * nr;
     bfh.biXPelsPerMeter = 2400;
     bfh.biYPelsPerMeter = 2400;
     bfh.biClrUsed = 0;
@@ -148,10 +146,11 @@ int writeRGBBMP(const char* filename, unsigned char outputImage[][SIZE][RGB])
     write_hdr(hdr, &hdr_idx, bfh.biClrUsed, sizeof(uint32));
     write_hdr(hdr, &hdr_idx, bfh.biClrImportant, sizeof(uint32));
 
-    for (i = 0; i < SIZE; i++) {
-        for (j = 0; j < SIZE; j++) {
+    unsigned char* tempImage = new unsigned char[nr * nc * RGB];
+    for (i = 0; i < nr; i++) {
+        for (j = 0; j < nc; j++) {
             for (k = 0; k < RGB; k++) {
-                tempImage[SIZE - 1 - i][j][RGB - 1 - k] = outputImage[i][j][k];
+                tempImage[(nr - 1 - i) * nc * RGB + j * RGB + (RGB - 1 - k)] = outputImage[i][j][k];
             }
         }
     }
@@ -159,13 +158,16 @@ int writeRGBBMP(const char* filename, unsigned char outputImage[][SIZE][RGB])
     // write result bmp file
     if (!(file = fopen(filename, "wb")))
     {
+        delete [] tempImage;
         cout << "Cannot open file: " << filename << endl;
         return(1);
     }
+
     fwrite(&hdr, sizeof(unsigned char), 0x36, file);
-    fwrite(tempImage, sizeof(unsigned char), SIZE * SIZE * RGB, file);
+    fwrite(tempImage, sizeof(unsigned char), nr * nc * RGB, file);
     fclose(file);
 
+    delete [] tempImage;
     return 0;
 }
 
@@ -196,12 +198,12 @@ void write_hdr(uint8* hdr, int* hdr_idx, uint32 data, uint32 size)
     }
 }
 
-int readGSBMP(const char* filename, unsigned char inputImage[][SIZE])
+int readGSBMP(const char filename[], unsigned char** inputImage, int nr, int nc)
 {
     uint8 type[2];
     int headersize = 0;
 
-    int i, j;
+  int i, j;
 
     //BITMAPFILEHEADER bfh;
 
@@ -225,26 +227,24 @@ int readGSBMP(const char* filename, unsigned char inputImage[][SIZE])
 #ifdef BMP_BIG_ENDIAN
     headersize = BYTE_SWAP(headersize);
 #endif
-    //cout << "Header size is " << headersize << endl;
+    unsigned char* tempGSImage = new unsigned char[nr * nc];
 
     fseek(file, headersize, SEEK_SET);
-    fread(tempGSImage, sizeof(uint8), SIZE * SIZE, file);
-    //  cout << (int)tempGSImage[0][0][0] << "," << (int)tempGSImage[0][0][1] << "," << (int)tempGSImage[0][0][2] << endl;
+    fread(tempGSImage, sizeof(uint8), nr * nc, file);
+    
     fclose(file);
 
-    for (i = 0; i < SIZE; i++) {
-        for (j = 0; j < SIZE; j++) {
-            inputImage[SIZE - 1 - i][j] = tempGSImage[i][j];
-            //inputImage[SIZE-1-i][SIZE-1-j] = tempGSImage[i][j];
-            //cerr << tempGSImage[i][j][k] << ",";
+    for (i = 0; i < nr; i++) {
+        for (j = 0; j < nc; j++) {
+            inputImage[SIZE - 1 - i][j] = tempGSImage[i * nc + j];
         }
-        //cerr << endl;
     }
+    delete [] tempGSImage;
     return 0;
 }
 
 
-int writeGSBMP(const char* filename, unsigned char outputImage[][SIZE])
+int writeGSBMP(const char filename[], unsigned char** outputImage, int nr, int nc)
 {
     uint8 hdr[54];
     int hdr_idx = 0;
@@ -267,16 +267,16 @@ int writeGSBMP(const char* filename, unsigned char outputImage[][SIZE])
     bfh.bfOffBits = 0x436; //0x36;
 
     bfh.biSize = 0x28;
-    bfh.biWidth = SIZE;
-    bfh.biHeight = SIZE;
+    bfh.biWidth = nc;
+    bfh.biHeight = nr;
     bfh.biPlanes = 1;
     bfh.biBitCount = 8;
     bfh.biCompression = 0;
-    bfh.biSizeImage = SIZE * SIZE;
-    bfh.biXPelsPerMeter = 0; //2400;
-    bfh.biYPelsPerMeter = 0; //2400;
-    bfh.biClrUsed = SIZE; // 0;
-    bfh.biClrImportant = SIZE; // 0;
+    bfh.biSizeImage = nc * nr;
+    bfh.biXPelsPerMeter = 0;//2400;
+    bfh.biYPelsPerMeter = 0;//2400;
+    bfh.biClrUsed = SIZE;
+    bfh.biClrImportant = SIZE;
 
     write_hdr(hdr, &hdr_idx, bfh.bfType1, sizeof(uint8));
     write_hdr(hdr, &hdr_idx, bfh.bfType2, sizeof(uint8));
@@ -296,19 +296,19 @@ int writeGSBMP(const char* filename, unsigned char outputImage[][SIZE])
     write_hdr(hdr, &hdr_idx, bfh.biClrUsed, sizeof(uint32));
     write_hdr(hdr, &hdr_idx, bfh.biClrImportant, sizeof(uint32));
 
-
-    for (i = 0; i < SIZE; i++) {
-        for (j = 0; j < SIZE; j++) {
-            //tempGSImage[SIZE-1-i][SIZE-1-j] = outputImage[i][j]; 
-            tempGSImage[SIZE - 1 - i][j] = outputImage[i][j];
+    unsigned char* tempGSImage = new unsigned char[nr * nc];
+    for (i = 0; i < nr; i++) {
+        for (j = 0; j < nc; j++) {
+            tempGSImage[(nr - 1 - i) * nc + j] = outputImage[i][j];
         }
     }
 
     // write result bmp file
     if (!(file = fopen(filename, "wb")))
     {
-        cout << "Cannot open file: " << filename << endl;
-        return(1);
+      delete [] tempGSImage; 
+      cout << "Cannot open file: " << filename << endl;
+      return(1);
     }
     uint8 z = 0;
     fwrite(&hdr, sizeof(unsigned char), 0x36, file);
@@ -321,113 +321,25 @@ int writeGSBMP(const char* filename, unsigned char outputImage[][SIZE])
         fwrite(&z, sizeof(uint8), 0x01, file);
 
     }
-    fwrite(tempGSImage, sizeof(unsigned char), SIZE * SIZE, file);
+    fwrite(tempGSImage, sizeof(unsigned char), nr * nc, file);
     fclose(file);
 
+    delete [] tempGSImage;
     return 0;
 }
-
-
-// int readGS_BMP(char filename[], unsigned char image[][SIZE], BMPHDR *hdr)
-// {
-//   int i,j;
-
-//   // Open the file for reading and ensure it opened successfully
-//   //  Print a message and return -1 if it fails
-//   ifstream ifile(filename);
-//   if( ! ifile.good() ){
-//     cerr << "Unable to open file: " << filename << endl;
-//     return -1;
-//   }
-
-//   BMPTYPE type;
-//   // Read in the BMP Header
-//   ifile.read( reinterpret_cast<char *>(&type), sizeof(BMPTYPE) );
-
-
-//   // Check its the format we want
-//   if(type.signature[0] != 'B' && type.signature[1] != 'M'){
-//     cerr << "Not a BMP file" << endl;
-//     return -1;
-//   }
-
-//   // Read in the BMP Header
-//   ifile.read( reinterpret_cast<char *>(hdr), sizeof(BMPHDR) );
-
-//   // Print out the file size in bytes and the byte offset to the pixel array
-//   cout << "Size of the file: " << hdr->fh.fileSize << endl;
-//   cout << "Pixel offset: " << hdr->fh.pixelOffset << endl;
-
-//   // Print out the dimensions (height x width) read in from the file header
-//   cout << "Dimensions:  " << hdr->bh.height << "x" << hdr->bh.width << endl;
-//   // Print out the color depth (planes * bits_per_pixel) 
-//   //  read in from the file header
-//   cout << "Color depth: " << hdr->bh.planes * hdr->bh.bpp << endl;
-
-//   // Seek to the point in the file where the pixel data starts
-//   ifile.seekg(hdr->fh.pixelOffset, ios::beg);
-
-//   // Ensure the SEEK (read) pointer of the FILE is now pointing at the
-//   // pixel array
-
-//   // Data is read in opposite order (it is stored backwards in the file)
-//   for(i=0; i < SIZE; i++){
-//     for(j=0; j < SIZE; j++){
-//       ifile.read( reinterpret_cast<char *>(&image[SIZE-1-i][j]), sizeof(uint8));
-//     }
-//   }
-//   return 0;
-// }
-
-
-// int writeGS_BMP(char *filename, uint8 outputImage[][SIZE], BMPHDR *hdr)
-// {
-//   ofstream ofile(filename);
-//   if(! ofile.good() ){
-//     cerr << "Can't open file: " << filename << endl;
-//     return -1;
-//   }
-
-//   BMPTYPE type;
-//   type.signature[0] = 'B';
-//   type.signature[1] = 'M';
-//   ofile.write( reinterpret_cast<char *>(&type), sizeof(BMPTYPE) );
-
-//   // Write the hdr (which is of size:  sizeof(BMPHDR size) ) data to the file
-//   ofile.write( reinterpret_cast<char *>(hdr), sizeof(BMPHDR) );
-
-//   // For bits_per_pixel <= 8 we have to write in the color table
-//   uint8 colorVal[4] = {0,0,0,0};
-//   for(int i=0; i < SIZE; i++){
-//     colorVal[0] = colorVal[1] = colorVal[2] = i;
-//     ofile.write( reinterpret_cast<char *>(colorVal), 4*sizeof(uint8) );
-//   }
-
-//   // Write the data in opposite order
-//   for(int i=0; i < SIZE; i++){
-//     for(int j=0; j < SIZE; j++){
-//       ofile.write( reinterpret_cast<char *>(&outputImage[SIZE-1-i][j]), sizeof(uint8) );
-//     }
-//   }
-
-//   ofile.close();
-//   return 0;
-// }
-
-int shows = 0;
 
 void show() {
     std::system("start \"\" \"bmplib.bmp\"");
 }
 
-void showRGBBMP(unsigned char inputImage[][SIZE][RGB]) {
-    if (writeRGBBMP("bmplib.bmp", inputImage) == 0) {
+void showRGBBMP(unsigned char*** inputImage, int nr, int nc) {
+    if (writeRGBBMP("bmplib.bmp", inputImage, nr, nc) == 0) {
         show();
     }
 }
 
-void showGSBMP(unsigned char inputImage[][SIZE]) {
-    if (writeGSBMP("bmplib.bmp", inputImage) == 0) {
+void showGSBMP(unsigned char** inputImage, int nr, int nc) {
+    if (writeGSBMP("bmplib.bmp", inputImage, nr, nc) == 0) {
         show();
     }
 }
