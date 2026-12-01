@@ -1,6 +1,7 @@
 #include "location.h"
 #include "maze.h"
 #include <iostream>
+#include <vector>
 
 using namespace std;
 
@@ -20,7 +21,9 @@ Maze::~Maze() {
 }
 
 void Maze::regenerate_maze(unsigned int seed) {
-  if (nr < 3 || nc < 3) {cerr << "Invalid maze dimensions!" << endl;}
+  if (nr < 3 || nc < 3) {
+    throw invalid_argument("Invalid maze dimensions!");
+  }
 
   for (int y = 0; y < nr; y ++) {
     for (int x = 0; x < nc; x ++) {
@@ -28,46 +31,78 @@ void Maze::regenerate_maze(unsigned int seed) {
     }
   }
   srand(seed);
+  int r = (rand() % (nr-2)) + 1;
+  int c = (rand() % (nc-2)) + 1;
+  make_path(Location{r, c});
+
   bool top = (rand() % 2) == 1;
 
   if (top) {
-    int start = (rand() % (nc-2)) + 1;
-    maze[0][start] = false;
-    make_path(Location{1, start});
-
-    int f = nc-start-1;
+    int s = (rand() % (nc-2)) + 1;
     for (int x = 0; x < nc; x ++) {
-      if (valid_neighbors(Location{nr-1,f-x})) {
-        maze[nr-1][f-x] = false;
+      int left = s - x;
+      int right = s + x;
+      if (left >= 0 && !maze[1][left]) {
+        maze[0][left] = false;
         break;
-      } else if (valid_neighbors(Location{nr-1,f+x})) {
-        maze[nr-1][f+x] = false;
+      } else if (right < nc && !maze[1][right]) {
+        maze[0][right] = false;
+        break;
+      }
+    }
+
+    int f = (rand() % (nc-2)) + 1;
+    for (int x = 0; x < nc; x ++) {
+      int left = f - x;
+      int right = f + x;
+      if (left >= 0 && !maze[nr-2][left]) {
+        maze[nr-1][left] = false;
+        break;
+      } else if (right < nc && !maze[nr-2][right]) {
+        maze[nr-1][right] = false;
         break;
       }
     }
   } else {
-    int start = (rand() % (nr-2)) + 1;
-    maze[start][0] = false;
-    make_path(Location{start, 1});
-    maze[nr-start-1][nc-1] = false;
-
-    int f = nr-start-1;
-    for (int x = 0; x < nr; x ++) {
-      if (valid_neighbors(Location{f-x,nc-1})) {
-        maze[f-x][nc-1] = false;
+    int s = (rand() % (nr-2)) + 1;
+    for (int y = 0; y < nr; y ++) {
+      int up = s - y;
+      int down = s + y;
+      if (up >= 0 && !maze[up][1]) {
+        maze[up][0] = false;
         break;
-      } else if (valid_neighbors(Location{f-x,nc-1})) {
-        maze[f-x][nc-1] = false;
+      } else if (down < nr && !maze[down][1]) {
+        maze[down][0] = false;
+        break;
+      }
+    }
+
+    int f = (rand() % (nr-2)) + 1;
+    for (int y = 0; y < nr; y ++) {
+      int up = f - y;
+      int down = f + y;
+      if (up >= 0 && !maze[up][nc-2]) {
+        maze[up][nc-1] = false;
+        break;
+      } else if (down < nr && !maze[down][nc-2]) {
+        maze[down][nc-1] = false;
         break;
       }
     }
   }
+
   for (int y = 0; y < nr; y ++) {
     for (int x = 0; x < nc; x ++) {
       if(maze[y][x]) {
         cout << "\u2588";
       } else {
-        cout << " ";
+        if (y == 0 || x == 0) {
+          cout << "S";
+        } else if (y == nr-1 || x == nc-1) {
+          cout << "F";
+        } else {
+          cout << " ";
+        }
       }
     }
     cout << endl;
@@ -91,7 +126,7 @@ bool Maze::valid_neighbors(Location loc) const {
       n ++;
     }
   }
-  return (n == 1);
+  return (n <= 1);
 }
 
 int Maze::get_rows() const {
@@ -120,20 +155,29 @@ void shuffle(Location* arr, int n) {
   } 
 }
 
-void Maze::make_path(Location loc) {
-  if (!is_valid(loc)) {return;}
-  if (is_on_edge(loc)) {return;}
-  if (!is_blocked(loc)) {return;}
-  if (!valid_neighbors(loc)) {return;}
+void Maze::make_path(Location l) {
 
-  maze[loc.row][loc.col] = false;
+  vector<Location> stack;
 
-  //NWSE
-  Location neighbors[4] = {Location{loc.row-1, loc.col}, Location{loc.row, loc.col-1}, Location{loc.row+1, loc.col}, Location{loc.row, loc.col+1}};
+  stack.push_back(l);
 
-  shuffle(neighbors, 4);
+  while (!stack.empty()) {
+    Location loc = stack[stack.size() - 1]; stack.pop_back();
 
-  for (int i = 0; i < 4; i ++) {
-    make_path(neighbors[i]);
+    if (!is_valid(loc)) {continue;}
+    if (is_on_edge(loc)) {continue;}
+    if (!is_blocked(loc)) {continue;}
+    if (!valid_neighbors(loc)) {continue;}
+
+    maze[loc.row][loc.col] = false;
+    
+    //NWSE
+    Location neighbors[4] = {Location{loc.row-1, loc.col}, Location{loc.row, loc.col-1}, Location{loc.row+1, loc.col}, Location{loc.row, loc.col+1}};
+
+    shuffle(neighbors, 4);
+
+    for (int i = 0; i < 4; i ++) {
+      stack.push_back(neighbors[i]);
+    }
   }
 }
