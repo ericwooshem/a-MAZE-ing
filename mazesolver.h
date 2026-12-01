@@ -1,0 +1,15 @@
+#ifndef MAZESOLVER_h
+#define MAZESOLVER_h
+#include "location.h"
+#include <vector>
+#include "maze.h"
+class MazeSolver {
+public:
+    MazeSolver(){}
+    ~MazeSolver(){}
+    virtual std::vector<Location> solve_maze(const Maze& maze) = 0;
+private:
+    Location** predecessors;
+    std::vector<Location> trace(Location end, Location start) const;
+};
+#endif
