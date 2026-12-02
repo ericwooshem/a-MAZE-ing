@@ -19,3 +19,8 @@ x86/
 *.idb
 *.tlog
 *.log
+*.out
+
+# MacOS Indexing
+.DS_Store
+*.dSYM
