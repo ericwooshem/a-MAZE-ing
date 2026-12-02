@@ -26,11 +26,11 @@ std::vector<Location> ASolver::solve_maze(const Maze& maze) {
     }
     preCol = colSize;
     preRow = rowSize;
-    next.add(Cell{start, nullptr, start.distanceTo(finish)});
-    for(int i = 0; i <  colSize*rowSize; i++) visited[i] = false;
-    visited[(start.row * colSize) + start.col] = true;
     // Used to keep priority >= 0. Negative should work
     int maxDistance = rowSize + colSize;
+    next.add(Cell{start, nullptr, maxDistance - start.distanceTo(finish)});
+    for(int i = 0; i <  colSize*rowSize; i++) visited[i] = false;
+    visited[(start.row * colSize) + start.col] = true;
     while(!next.is_empty()) {
         Location tmpL = next.remove_next().loc;
         if(tmpL == finish) {
