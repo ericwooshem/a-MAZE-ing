@@ -1,5 +1,5 @@
-#ifndef MAZESOLVER_h
-#define MAZESOLVER_h
+#ifndef MAZESOLVER_H
+#define MAZESOLVER_H
 #include "location.h"
 #include <vector>
 #include "maze.h"
