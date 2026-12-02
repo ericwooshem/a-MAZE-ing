@@ -8,7 +8,7 @@ public:
     MazeSolver(){}
     ~MazeSolver(){}
     virtual std::vector<Location> solve_maze(const Maze& maze) = 0;
-private:
+protected:
     Location** predecessors;
     std::vector<Location> trace(Location end, Location start) const;
 };
