@@ -27,9 +27,6 @@
     <ClCompile Include="maze.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="bmplibwindows.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="priorityqueue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

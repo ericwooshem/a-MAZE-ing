@@ -16,7 +16,7 @@ PriorityQueue::PriorityQueue() {
 
 // destructor. releases resources. C++ will call it automatically.
 PriorityQueue::~PriorityQueue() {
-    
+
 }
 
 // insert a new cell and sort
@@ -25,7 +25,7 @@ PriorityQueue::~PriorityQueue() {
 void PriorityQueue::add(Cell c) {
     // Complete this function
 
-    int j = (int) queue.size(); // The one was just added
+    int j = (int)queue.size(); // The one was just added
 
     queue.push_back(c);
 
@@ -46,7 +46,7 @@ Cell PriorityQueue::remove_next() {
     // bubble down
     swap(0, (int)queue.size() - 1);
     queue.pop_back();
-    
+
     int j = 0;
     while (j * 2 + 1 < queue.size()) {
         if (j * 2 + 2 < queue.size()) {
@@ -55,19 +55,23 @@ Cell PriorityQueue::remove_next() {
                     swap(j, j * 2 + 1);
                     j = j * 2 + 1;
                 }
+                else {
+                    break;
+                }
             }
             else {
                 if (queue[j * 2 + 2].priority < queue[j].priority) {
                     swap(j, j * 2 + 2);
                     j = j * 2 + 2;
                 }
+                else {
+                    break;
+                }
             }
         }
         else if (queue[j * 2 + 1].priority < queue[j].priority) {
-            if (queue[j * 2 + 1].priority < queue[j].priority) {
-                swap(j, j * 2 + 1);
-                j = j * 2 + 1;
-            }
+            swap(j, j * 2 + 1);
+            j = j * 2 + 1;
         }
         else {
             break;
@@ -96,7 +100,7 @@ void PriorityQueue::print() const {
     int SPACE = 4;
     for (int i = 0; i < (queue.size()); ++i) {
         cout << queue[i].priority;
-    }   
+    }
 
 }
 
