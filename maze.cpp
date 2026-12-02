@@ -44,9 +44,11 @@ void Maze::regenerate_maze(unsigned int seed) {
       int right = s + x;
       if (left >= 0 && !maze[1][left]) {
         maze[0][left] = false;
+        start = Location{0,left};
         break;
       } else if (right < nc && !maze[1][right]) {
         maze[0][right] = false;
+        start = Location{0,right};
         break;
       }
     }
@@ -57,9 +59,11 @@ void Maze::regenerate_maze(unsigned int seed) {
       int right = f + x;
       if (left >= 0 && !maze[nr-2][left]) {
         maze[nr-1][left] = false;
+        finish = Location{nr-1,left};
         break;
       } else if (right < nc && !maze[nr-2][right]) {
         maze[nr-1][right] = false;
+        finish = Location{nr-1,right};
         break;
       }
     }
@@ -70,9 +74,11 @@ void Maze::regenerate_maze(unsigned int seed) {
       int down = s + y;
       if (up >= 0 && !maze[up][1]) {
         maze[up][0] = false;
+        start = Location{up,0};
         break;
       } else if (down < nr && !maze[down][1]) {
         maze[down][0] = false;
+        start = Location{down,0};
         break;
       }
     }
@@ -83,9 +89,11 @@ void Maze::regenerate_maze(unsigned int seed) {
       int down = f + y;
       if (up >= 0 && !maze[up][nc-2]) {
         maze[up][nc-1] = false;
+        finish = Location{up,nc-1};
         break;
       } else if (down < nr && !maze[down][nc-2]) {
         maze[down][nc-1] = false;
+        finish = Location{down,nc-1};
         break;
       }
     }
