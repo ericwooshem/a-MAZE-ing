@@ -18,3 +18,12 @@ std::vector<Location> MazeSolver::trace(Location end, Location start) const{
     std::cout << "Returning path" << std::endl;
     return path;
 }
+
+MazeSolver::~MazeSolver() {
+    if(predecessors != nullptr) {
+        for(int row = 0; row < preRow; row++) {
+            delete [] predecessors[row];
+        }
+        delete[] predecessors;
+    }
+}
