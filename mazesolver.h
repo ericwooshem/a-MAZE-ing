@@ -5,10 +5,11 @@
 #include "maze.h"
 class MazeSolver {
 public:
-    MazeSolver(){}
+    MazeSolver();
     ~MazeSolver(){}
     virtual std::vector<Location> solve_maze(const Maze& maze) = 0;
 protected:
+    int preRow, preCol;
     Location** predecessors;
     std::vector<Location> trace(Location end, Location start) const;
 };
