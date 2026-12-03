@@ -60,6 +60,8 @@ int main(void) {
             else {
                 drawMaze(maze, solution, i, i);
             }
+            delete Asolver;
+            delete Bsolver;
         }
 
     }
