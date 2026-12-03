@@ -15,7 +15,7 @@ struct Location {
       return this->row == rhs.row && this->col == rhs.col;
    }
    bool operator!=(Location &rhs) {
-      return this->row != rhs.row && this->col != rhs.col;
+      return this->row != rhs.row || this->col != rhs.col;
    }
 };
 
