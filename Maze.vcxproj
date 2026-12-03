@@ -131,6 +131,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="asolver.cpp" />
+    <ClCompile Include="bfssolver.cpp" />
     <ClCompile Include="bmplib.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
@@ -141,15 +143,23 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="mazesolver.cpp" />
+    <ClCompile Include="mazesolvertester.cpp" />
     <ClCompile Include="priorityqueue.cpp" />
     <ClCompile Include="queuetest.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="asolver.h" />
+    <ClInclude Include="bfssolver.h" />
     <ClInclude Include="bmplib.h" />
     <ClInclude Include="bmplibwindows.h" />
+    <ClInclude Include="bmpmazewriter.h" />
     <ClInclude Include="location.h" />
     <ClInclude Include="maze.h" />
+    <ClInclude Include="mazesolver.h" />
+    <ClInclude Include="mazewriter.h" />
     <ClInclude Include="priorityqueue.h" />
+    <ClInclude Include="txtmazewriter.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
