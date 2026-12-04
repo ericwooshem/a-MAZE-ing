@@ -38,7 +38,7 @@ void PriorityQueue::add(Cell c) {
 // return and "remove" the highest priority Cell. If none exists returns a nullptr
 Cell PriorityQueue::remove_next() {
     // Complete this function
-    if (queue.size() == 0) return { {-1,-1}, nullptr, -1 };
+    if (queue.size() == 0) return { {-1,-1}, -1, -1 };
     Cell temp = queue[0];
     // save the top
     // swap top and bottom

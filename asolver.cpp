@@ -25,13 +25,15 @@ std::vector<Location> ASolver::solve_maze(const Maze& maze) {
             predecessors[row] = new Location[preCol];
         }
     }
-    // Used to keep priority >= 0. Negative should work
+
     int maxDistance = rowSize + colSize;
-    next.add(Cell{start, nullptr, maxDistance - start.distanceTo(finish)});
+    next.add(Cell{start, 0, start.distanceTo(finish)});
     for(int i = 0; i <  colSize*rowSize; i++) visited[i] = false;
     visited[(start.row * colSize) + start.col] = true;
     while(!next.is_empty()) {
-        Location tmpL = next.remove_next().loc;
+        Cell tmpCell = next.remove_next();
+        Location tmpL = tmpCell.loc;
+        int travelDist = tmpCell.steps;
         if(tmpL == finish) {
             break;
         }
@@ -40,28 +42,28 @@ std::vector<Location> ASolver::solve_maze(const Maze& maze) {
         Location tmpC = tmpL;
         tmpC.col++;
         if(tmpC.col < colSize && !maze.is_blocked(tmpC) && !visited[(tmpC.row * colSize) + tmpC.col]) {
-        next.add(Cell{tmpC, nullptr, maxDistance - tmpC.distanceTo(finish)});
+        next.add(Cell{tmpC, travelDist+1, travelDist + 1 + tmpC.distanceTo(finish)});
         predecessors[tmpC.row][tmpC.col] = tmpL; 
         visited[(tmpC.row * colSize) + tmpC.col] = true;
         }
         tmpC.row++;
         tmpC.col--;
         if(tmpC.row < rowSize && !maze.is_blocked(tmpC) && !visited[(tmpC.row * colSize) + tmpC.col]) {
-        next.add(Cell{tmpC, nullptr, maxDistance - tmpC.distanceTo(finish)});
+        next.add(Cell{tmpC, travelDist+1, travelDist + 1 + tmpC.distanceTo(finish)});
         predecessors[tmpC.row][tmpC.col] = tmpL; 
         visited[(tmpC.row * colSize) + tmpC.col] = true;
         }
         tmpC.col--;
         tmpC.row--;
         if(tmpC.col >= 0 && !maze.is_blocked(tmpC) && !visited[(tmpC.row * colSize) + tmpC.col]) {
-        next.add(Cell{tmpC, nullptr, maxDistance - tmpC.distanceTo(finish)});
+        next.add(Cell{tmpC, travelDist+1, travelDist + 1 + tmpC.distanceTo(finish)});
         predecessors[tmpC.row][tmpC.col] = tmpL; 
         visited[(tmpC.row * colSize) + tmpC.col] = true;
         }
         tmpC.row--;
         tmpC.col++;
         if(tmpC.row >= 0 && !maze.is_blocked(tmpC) && !visited[(tmpC.row * colSize) + tmpC.col]) {
-        next.add(Cell{tmpC, nullptr, maxDistance - tmpC.distanceTo(finish)});
+        next.add(Cell{tmpC, travelDist+1, travelDist + 1 + tmpC.distanceTo(finish)});
         predecessors[tmpC.row][tmpC.col] = tmpL; 
         visited[(tmpC.row * colSize) + tmpC.col] = true;
         }

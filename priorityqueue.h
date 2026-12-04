@@ -11,7 +11,7 @@ based on codio project
 
 struct Cell {
 	Location loc;
-	Cell* prev; // pointer to previous cell for backtrack
+	int steps; // Tracks current cost to reach this cell
 	double priority; // priority of this cell
 };
 
