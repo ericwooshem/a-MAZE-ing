@@ -6,7 +6,7 @@
 class MazeSolver {
 public:
     MazeSolver();
-    ~MazeSolver();
+    virtual ~MazeSolver();
     virtual std::vector<Location> solve_maze(const Maze& maze) = 0;
 protected:
     int preRow, preCol;

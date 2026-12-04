@@ -1,29 +1,61 @@
-//To compile and run type g++ -g -Wall *.cpp  -o maze-generator && ./maze-generator
-
-#include <iostream>
+#include "asolver.h"
+#include "bfssolver.h"
 #include "maze.h"
-#include "bmplib.h"
+#include <iostream>
+#include <vector>
+#include "location.h"
+#include "mazewriter.h"
+#include "bmpmazewriter.h"
+#include <chrono>
+
 
 using namespace std;
 
-//int main() {
-//  //unsigned char *** output = new unsigned char**[410];
-//  // srand(time(0));
-//  // for (int row = 0; row < 410; row ++) {
-//  //   output[row] = new unsigned char*[410];
-//  //   for (int col = 0; col < 410; col ++) {
-//  //     output[row][col] = new unsigned char[RGB];
-//  //     for (int k = 0; k < RGB; k ++)  {
-//  //       output[row][col][k] = rand() % 256;
-//  //     }
-//  //   }
-//  // }
-//  // // save to file
-//  // writeRGBBMP("output.bmp", output, 410, 410);
-//
-//  Maze m(21,41);
-//  m.regenerate_maze(time(0));
-//
-//  
-//}
+int main(int argc, char* argv[]) {
+
+  if (argc < 4) {
+    throw invalid_argument("Please provide the maze dimensions, output file name, and an optional seed!");
+  }
+  Maze maze(atoi(argv[1]), atoi(argv[2]));
+  cout << "Generating " << maze.get_rows() << " rows by " << maze.get_cols() << " columns maze..." << endl;
+
+  auto gen_start = chrono::high_resolution_clock::now();
+  if (argc >= 5) {
+    maze.regenerate_maze(atoi(argv[4]));
+  } else {
+    maze.regenerate_maze(time(0));
+  } 
+  auto gen_end = chrono::high_resolution_clock::now();
+  chrono::microseconds gen_dur = chrono::duration_cast<chrono::microseconds>(gen_end - gen_start);
+  cout << "Maze generated in " << gen_dur.count() << " microseconds. Solving maze..." << endl;
+
+  MazeSolver* solver = nullptr;
+  string algorithm;
+  if (maze.get_rows() * maze.get_cols() >= 100 * 100) {
+    solver = new ASolver();
+    algorithm = "A-Star";
+  } else {
+    solver = new BFSSolver();
+    algorithm = "Breadth-First Search";
+  }
+
+  auto solve_start = chrono::high_resolution_clock::now();
+  vector<Location> solution = solver->solve_maze(maze);
+  auto solve_end = chrono::high_resolution_clock::now();
+  chrono::microseconds solve_dur = chrono::duration_cast<chrono::microseconds>(solve_end - solve_start);
+  
+  cout << "Solved using " << algorithm << " in " << solve_dur.count() << " microseconds. Writing to " << argv[3] << " ..." << endl;
+
+  delete solver;
+
+  string name(argv[3]);
+
+  MazeWriter* writer = new BmpMazeWriter(name);
+
+  writer -> write_maze(maze, solution);
+
+  delete writer;
+
+  return 0;
+}
 

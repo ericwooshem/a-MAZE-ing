@@ -22,7 +22,7 @@ Maze::~Maze() {
 
 void Maze::regenerate_maze(unsigned int seed) {
   if (nr < 3 || nc < 3) {
-    throw invalid_argument("Invalid maze dimensions!");
+    throw invalid_argument("Maze must be at least 3x3!");
   }
 
   for (int y = 0; y < nr; y ++) {
@@ -97,23 +97,6 @@ void Maze::regenerate_maze(unsigned int seed) {
         break;
       }
     }
-  }
-
-  for (int y = 0; y < nr; y ++) {
-    for (int x = 0; x < nc; x ++) {
-      if(maze[y][x]) {
-        cout << "\u2588";
-      } else {
-        if (y == 0 || x == 0) {
-          cout << "S";
-        } else if (y == nr-1 || x == nc-1) {
-          cout << "F";
-        } else {
-          cout << " ";
-        }
-      }
-    }
-    cout << endl;
   }
 }
 
