@@ -1,5 +1,5 @@
 #include "bfssolver.h"
-#include "priorityqueue.h"
+#include "queue.h"
 #include <iostream>
 
 std::vector<Location> BFSSolver::solve_maze(const Maze& maze) {
@@ -9,7 +9,7 @@ std::vector<Location> BFSSolver::solve_maze(const Maze& maze) {
     bool *visited = new bool[rowSize * colSize];
     Location start = maze.get_start();
     Location finish = maze.get_finish();
-    PriorityQueue next;
+    Queue next;
     if(predecessors != nullptr) {
         for(int row = 0; row < preRow; row++) {
             delete [] predecessors[row];
@@ -26,11 +26,11 @@ std::vector<Location> BFSSolver::solve_maze(const Maze& maze) {
         }
     }
     // Used to keep priority >= 0. Negative should work
-    next.add(Cell{start, nullptr, 0});
+    next.add_to_back(start);
     for(int i = 0; i <  colSize*rowSize; i++) visited[i] = false;
     visited[(start.row * colSize) + start.col] = true;
     while(!next.is_empty()) {
-        Location tmpL = next.remove_next().loc;
+        Location tmpL = next.remove_from_front();
         if(tmpL == finish) {
             break;
         }
@@ -39,28 +39,28 @@ std::vector<Location> BFSSolver::solve_maze(const Maze& maze) {
         Location tmpC = tmpL;
         tmpC.col++;
         if(tmpC.col < colSize && !maze.is_blocked(tmpC) && !visited[(tmpC.row * colSize) + tmpC.col]) {
-        next.add(Cell{tmpC, nullptr, 0});
+        next.add_to_back(tmpC);
         predecessors[tmpC.row][tmpC.col] = tmpL; 
         visited[(tmpC.row * colSize) + tmpC.col] = true;
         }
         tmpC.row++;
         tmpC.col--;
         if(tmpC.row < rowSize && !maze.is_blocked(tmpC) && !visited[(tmpC.row * colSize) + tmpC.col]) {
-        next.add(Cell{tmpC, nullptr, 0});
+        next.add_to_back(tmpC);
         predecessors[tmpC.row][tmpC.col] = tmpL; 
         visited[(tmpC.row * colSize) + tmpC.col] = true;
         }
         tmpC.col--;
         tmpC.row--;
         if(tmpC.col >= 0 && !maze.is_blocked(tmpC) && !visited[(tmpC.row * colSize) + tmpC.col]) {
-        next.add(Cell{tmpC, nullptr, 0});
+        next.add_to_back(tmpC);
         predecessors[tmpC.row][tmpC.col] = tmpL; 
         visited[(tmpC.row * colSize) + tmpC.col] = true;
         }
         tmpC.row--;
         tmpC.col++;
         if(tmpC.row >= 0 && !maze.is_blocked(tmpC) && !visited[(tmpC.row * colSize) + tmpC.col]) {
-        next.add(Cell{tmpC, nullptr, 0});
+        next.add_to_back(tmpC);
         predecessors[tmpC.row][tmpC.col] = tmpL; 
         visited[(tmpC.row * colSize) + tmpC.col] = true;
         }
