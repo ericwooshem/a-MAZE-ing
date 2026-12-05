@@ -97,7 +97,6 @@ void PriorityQueue::swap(int i, int j) {
 void PriorityQueue::print() const {
     cout << "Print Queue:\n";
     //number of rows is (log(size))
-    int SPACE = 4;
     for (int i = 0; i < (queue.size()); ++i) {
         cout << queue[i].priority;
     }
