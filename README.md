@@ -11,3 +11,8 @@ To run, type
 ./maze-generator <rows> <columns> <output file name> <seed (optional)> 
 ```
 *Note: to output a maze image, bitmap files (.bmp) are supported.*
+
+
+### Use Cases
+This repo can be used as a base for generating random mazes for testing new solvers, or for testing new generators with our premade solvers.
+It can also be used to export mazes as `.bmp` files or text files.
