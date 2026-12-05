@@ -7,6 +7,7 @@
 #include "mazewriter.h"
 #include "bmpmazewriter.h"
 #include <chrono>
+#include <stdexcept>
 
 
 using namespace std;
@@ -31,7 +32,7 @@ int main(int argc, char* argv[]) {
 
   MazeSolver* solver = nullptr;
   string algorithm;
-  if (maze.get_rows() * maze.get_cols() >= 100 * 100) {
+  if (maze.get_rows() * maze.get_cols() <= 192 * 192) {
     solver = new ASolver();
     algorithm = "A-Star";
   } else {
@@ -50,11 +51,14 @@ int main(int argc, char* argv[]) {
 
   string name(argv[3]);
 
-  MazeWriter* writer = new BmpMazeWriter(name);
-
-  writer -> write_maze(maze, solution);
-
-  delete writer;
+  
+  try {
+    BmpMazeWriter w(name);
+    w.write_maze(maze, solution);
+  } catch (invalid_argument& ex) {
+    MazeWriter w(name);
+    w.write_maze(maze, solution);
+  }
 
   return 0;
 }

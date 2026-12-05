@@ -47,7 +47,7 @@ Cell PriorityQueue::remove_next() {
     swap(0, (int)queue.size() - 1);
     queue.pop_back();
 
-    int j = 0;
+    unsigned int j = 0;
     while (j * 2 + 1 < queue.size()) {
         if (j * 2 + 2 < queue.size()) {
             if (queue[j * 2 + 1].priority < queue[j * 2 + 2].priority) {
@@ -97,7 +97,7 @@ void PriorityQueue::swap(int i, int j) {
 void PriorityQueue::print() const {
     cout << "Print Queue:\n";
     //number of rows is (log(size))
-    for (int i = 0; i < (queue.size()); ++i) {
+    for (size_t i = 0; i < (queue.size()); ++i) {
         cout << queue[i].priority;
     }
 
