@@ -66,10 +66,13 @@ std::vector<Location> BFSSolver::solve_maze(const Maze& maze) {
         }
     }
     if(!visited[(finish.row * colSize) + finish.col]){
+        delete [] visited;
         // Path not found
         return std::vector<Location>();
     } else{
+        delete [] visited;
         return trace(finish, start);
     }
+    
 }
 

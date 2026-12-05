@@ -25,8 +25,6 @@ std::vector<Location> ASolver::solve_maze(const Maze& maze) {
             predecessors[row] = new Location[preCol];
         }
     }
-
-    int maxDistance = rowSize + colSize;
     next.add(Cell{start, 0, start.distanceTo(finish)});
     for(int i = 0; i <  colSize*rowSize; i++) visited[i] = false;
     visited[(start.row * colSize) + start.col] = true;
@@ -70,8 +68,10 @@ std::vector<Location> ASolver::solve_maze(const Maze& maze) {
     }
     if(!visited[(finish.row * colSize) + finish.col]){
         // Path not found
+        delete [] visited;
         return std::vector<Location>();
     } else{
+        delete [] visited;
         return trace(finish, start);
     }
 }
